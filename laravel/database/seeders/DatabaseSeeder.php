@@ -2,24 +2,25 @@
 
 namespace Database\Seeders;
 
+use App\Models\Setting;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Support\Fitur;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // FONDASI: akun admin dan pengaturan umum taman.
+        User::query()->updateOrCreate(['email' => 'admin@kemambang.id'], [
+            'name' => 'Admin Taman',
+            'password' => 'kemambang123',
+            'role' => 'admin',
         ]);
+
+        Setting::put(Setting::DEFAULTS);
+
+        // Data contoh tiap fitur ada di database/seeders/Fitur/ dan dijalankan otomatis.
+        $this->call(Fitur::classes(database_path('seeders/Fitur'), 'Database\\Seeders\\Fitur'));
     }
 }

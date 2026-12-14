@@ -1,58 +1,110 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KemambangGo — Taman Mas Kemambang
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Website pemesanan tiket dan layanan pengunjung Taman Mas Kemambang, Purwokerto.
+Dibangun dengan Laravel 12, Blade, Tailwind CSS 4, dan Alpine.js, mengikuti desain Figma KemambangGo.
 
-## About Laravel
+## Pembagian fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Kode dibagi menjadi **fondasi** dan **empat fitur**. Tiap fitur hanya *menambah* file baru,
+jadi fitur bisa dipasang satu per satu tanpa mengubah file milik fitur lain.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Bagian | Isi | Catatan |
+|---|---|---|
+| **0. Fondasi** | Beranda, layout, navbar, footer, login admin, kerangka dashboard, pengaturan umum, gaya (CSS) | Dipasang pertama |
+| **1. Penjualan Tiket** | Pesan tiket, pembayaran (QRIS, e-wallet, VA), kode tiket + QR, check-in admin | [docs/fitur/1-penjualan-tiket.md](docs/fitur/1-penjualan-tiket.md) |
+| **2. Pelayanan Informasi** | Halaman informasi, fasilitas, pengumuman, kelola informasi | [docs/fitur/2-pelayanan-informasi.md](docs/fitur/2-pelayanan-informasi.md) |
+| **3. Keluhan Pelanggan** | Kirim keluhan + foto, pantau status, admin membalas | [docs/fitur/3-keluhan-pelanggan.md](docs/fitur/3-keluhan-pelanggan.md) |
+| **4. Peta Denah** | Peta satelit dengan zoom, titik wahana/fasilitas, kelola peta | [docs/fitur/4-peta-denah.md](docs/fitur/4-peta-denah.md) |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Bagaimana fitur tersambung otomatis
 
-## Learning Laravel
+Fondasi mencari file milik fitur di folder-folder berikut, jadi tidak ada file fondasi yang perlu diubah saat fitur ditambahkan:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Folder | Dimuat oleh | Gunanya |
+|---|---|---|
+| `routes/fitur/*.php` | `routes/web.php` | URL pengunjung dan admin milik fitur |
+| `app/Providers/Fitur/*.php` | `AppServiceProvider` | Pengaturan fitur (gateway pembayaran, batas permintaan) |
+| `database/seeders/Fitur/*.php` | `DatabaseSeeder` | Data contoh fitur |
+| `resources/views/admin/dashboard/statistik/*.blade.php` | Dashboard admin | Kartu angka di baris atas |
+| `resources/views/admin/dashboard/panel/*.blade.php` | Dashboard admin | Panel di bawahnya |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Menu navbar, footer, kartu layanan di Beranda, menu admin, dan tombol seperti "Pesan Tiket" hanya tampil
+bila route fiturnya ada (`Route::has(...)`). Contoh: sebelum fitur tiket dipasang, tombol "Pesan Tiket" tidak muncul.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+**Aturan untuk anggota kelompok:** ubah file milik fiturmu sendiri sesukamu (daftar filenya ada di `docs/fitur/`).
+Kalau perlu mengubah file fondasi (misalnya `resources/css/app.css` atau navbar), bicarakan dulu dengan kelompok
+karena file itu dipakai semua fitur.
 
-## Agentic Development
+## Menjalankan di komputer sendiri (XAMPP + MySQL)
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Kebutuhan: **XAMPP** (untuk MySQL), **PHP 8.2+** (XAMPP versi 8.2 ke atas sudah menyertakannya), **Composer**, dan **Node.js 20+**.
+
+1. Buka **XAMPP Control Panel**, lalu klik **Start** pada **MySQL**.
+2. Di terminal VS Code, di folder repo:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+copy .env.example .env               # Mac/Linux: cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed           # jawab "yes" bila ditanya membuat database kemambanggo
+php artisan storage:link
+npm install
+npm run build
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+3. Buka http://127.0.0.1:8000.
 
-## Contributing
+Pengaturan database ada di `.env` dan sudah disesuaikan untuk XAMPP bawaan:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=kemambanggo
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-## Code of Conduct
+**Setiap kali ada fitur baru masuk** (setelah `git pull`):
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+composer dump-autoload
+php artisan migrate:fresh --seed     # membuat ulang tabel + data contoh (data lama terhapus)
+npm run build
+```
 
-## Security Vulnerabilities
+**Akun admin bawaan:** `admin@kemambang.id` / `kemambang123`. Ganti kata sandinya sebelum dipakai sungguhan.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Masalah umum:
+- `SQLSTATE[HY000] [2002]`: MySQL di XAMPP belum dinyalakan.
+- `Unknown database 'kemambanggo'`: jalankan `php artisan migrate` dan jawab `yes`, atau buat database di phpMyAdmin.
+- `could not find driver`: aktifkan `extension=pdo_mysql` di `php.ini` (XAMPP: tombol **Config** di baris Apache, pilih `php.ini`).
+- `Table ... already exists`: jalankan `php artisan migrate:fresh --seed`.
+- Tampilan berantakan atau warna tidak muncul: jalankan `npm run build`.
 
-## License
+## Pembayaran
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Ada dua mode, dan aplikasi memilihnya otomatis:
+
+| Mode | Kapan aktif | Perilaku |
+|---|---|---|
+| **Simulasi** (default) | `MIDTRANS_SERVER_KEY` kosong | Nomor VA dan QR dibuat lokal, tanpa uang sungguhan. Di halaman bayar ada tombol **"Simulasikan pembayaran berhasil"**. Cocok untuk presentasi. |
+| **Midtrans** | `MIDTRANS_SERVER_KEY` diisi | Tagihan dibuat lewat Midtrans Core API. Status dicek ke Midtrans dan diterima lewat webhook. |
+
+Mengaktifkan Midtrans (sandbox):
+1. Daftar di https://dashboard.sandbox.midtrans.com, lalu salin **Server Key** dari *Settings → Access Keys*.
+2. Isi di `.env`: `MIDTRANS_SERVER_KEY=SB-Mid-server-...` dan `MIDTRANS_PRODUCTION=false`.
+3. Di *Settings → Payment → Notification URL*, isi `https://<domain-kamu>/pembayaran-notifikasi`. Untuk komputer lokal, gunakan tunnel seperti ngrok.
+4. Aktifkan metode yang dipakai (QRIS, GoPay, ShopeePay, VA bank) di dashboard Midtrans.
+
+Catatan: Midtrans Core API tidak punya jalur langsung untuk OVO, DANA, dan LinkAja, jadi ketiganya dibayar lewat **QRIS** (aplikasinya bisa scan QRIS). VA Mandiri memakai *kode perusahaan + kode bayar* (echannel). Pastikan BSI VA sudah aktif di akun Midtrans kamu.
+
+## Tes
+
+```bash
+php artisan test                      # semua tes
+php artisan test --filter=TiketTest   # hanya tes satu fitur
+```
+
+Tiap fitur membawa file tesnya sendiri di `tests/Feature/`.
