@@ -1,13 +1,19 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Middleware;
 
-use App\Models\Setting;
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
-class HomeController extends Controller
+class EnsureAdmin
 {
-    public function __invoke()
+    public function handle(Request $request, Closure $next): Response
     {
-        return view('pages.home', ['price' => Setting::price()]);
+        if (! $request->user() || $request->user()->role !== 'admin') {
+            abort(403, 'Akses khusus admin.');
+        }
+
+        return $next($request);
     }
 }
