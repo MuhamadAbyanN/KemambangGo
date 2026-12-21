@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class MapPoint extends Model
 {
-    public const ICONS = ['ticket' => 'Tiket', 'camera' => 'Kamera', 'pin' => 'Pin', 'info' => 'Info', 'parking' => 'Parkir'];
+    public const ICONS = ['ticket' => 'Tiket', 'camera' => 'Kamera', 'pin' => 'Pin', 'info' => 'Info', 'parking' => 'Parkir', 'music' => 'Hiburan'];
 
     public const CATEGORIES = ['wahana' => 'Wahana', 'fasilitas' => 'Fasilitas'];
 
