@@ -16,9 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\EnsureAdmin::class,  // website admin
             'role' => \App\Http\Middleware\RoleMiddleware::class, // REST API: role:admin / role:customer
         ]);
-        // Di Vercel aplikasi berada di balik proxy; percayai header X-Forwarded-* agar URL memakai https.
         $middleware->trustProxies(at: '*');
-        $middleware->redirectGuestsTo(fn () => route('admin.login'));
+        // Tamu yang membuka halaman khusus akun diarahkan ke halaman masuk yang sesuai:
+        // halaman admin -> Masuk Pengelola, halaman pengunjung (fitur 5) -> Masuk pengunjung.
+        $middleware->redirectGuestsTo(fn ($request) => ! $request->is('admin', 'admin/*') && \Illuminate\Support\Facades\Route::has('akun.masuk')
+            ? route('akun.masuk')
+            : route('admin.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Semua error di /api selalu berupa JSON (401, 403, 404, 422, ...), walau tanpa header Accept.
