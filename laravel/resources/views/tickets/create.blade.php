@@ -56,24 +56,6 @@
                     @error('adult_qty')<p class="error">{{ $message }}</p>@enderror
                 </div>
             </section>
-
-            {{-- Langkah 3 --}}
-            <section>
-                <p class="eyebrow">Langkah 3</p>
-                <h2 class="h-step">Data pemesan</h2>
-                <div class="mt-5 grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="name" class="label">Nama lengkap</label>
-                        <input id="name" name="name" value="{{ old('name') }}" required autocomplete="name" placeholder="Tulis di sini…" @class(['input', 'input-error' => $errors->has('name')])>
-                        @error('name')<p class="error">{{ $message }}</p>@enderror
-                    </div>
-                    <div>
-                        <label for="contact" class="label">Email / No. WhatsApp</label>
-                        <input id="contact" name="contact" value="{{ old('contact') }}" required placeholder="Tulis di sini…" @class(['input', 'input-error' => $errors->has('contact')])>
-                        @error('contact')<p class="error">{{ $message }}</p>@enderror
-                    </div>
-                </div>
-            </section>
         </div>
 
         <aside class="card-dark reveal reveal-2 h-fit lg:sticky lg:top-6">
@@ -87,17 +69,10 @@
                 <span class="text-sm">Total</span><span class="font-serif text-3xl" x-text="rp(qty * price)"></span>
             </div>
             <p class="mt-5 text-xs text-white/70">Bayar dengan QRIS, GoPay, OVO, DANA, ShopeePay, LinkAja, atau virtual account BCA, BNI, BRI, Mandiri, Permata, BSI.</p>
-            @auth
-                <button type="submit" class="btn-light mt-5 w-full" :disabled="qty === 0 || sending">
-                    <span x-show="!sending">Lanjut ke Pembayaran</span><span x-cloak x-show="sending">Memproses…</span>
-                </button>
-                <p x-cloak x-show="qty === 0" class="mt-2 text-center text-xs text-white/70">Pilih minimal 1 tiket.</p>
-            @else
-                <button type="submit" class="btn-light mt-5 w-full">
-                    Masuk untuk Lanjut ke Pembayaran
-                </button>
-                <p class="mt-2 text-center text-xs text-white/70">Silakan masuk terlebih dahulu untuk membeli tiket.</p>
-            @endauth
+            <button type="submit" class="btn-light mt-5 w-full" :disabled="qty === 0 || sending">
+                <span x-show="!sending">Lanjut ke Pembayaran</span><span x-cloak x-show="sending">Memproses…</span>
+            </button>
+            <p x-cloak x-show="qty === 0" class="mt-2 text-center text-xs text-white/70">Pilih minimal 1 tiket.</p>
         </aside>
     </form>
 </x-layouts.app>
