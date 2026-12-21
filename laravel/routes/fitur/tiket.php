@@ -8,20 +8,25 @@ use App\Http\Controllers\TicketController;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
+// Publik: pengunjung tetap bisa buka halaman tiket & lihat harga tanpa login.
 Route::get('/tiket', [TicketController::class, 'create'])->name('tickets.create');
-Route::post('/tiket', [TicketController::class, 'store'])->middleware('throttle:orders')->name('tickets.store');
-Route::get('/tiket/{order}', [TicketController::class, 'show'])->name('tickets.show');
 
-Route::prefix('pembayaran/{order}')->name('payment.')->controller(PaymentController::class)->group(function () {
-    Route::get('/metode', 'methods')->name('methods');
-    Route::post('/metode', 'choose')->middleware('throttle:orders')->name('choose');
-    Route::get('/', 'show')->name('show');
-    Route::post('/cek', 'check')->name('check');
-    Route::get('/status', 'status')->middleware('throttle:payment-status')->name('status');
-    Route::post('/batal', 'cancel')->name('cancel');
-    Route::get('/kedaluwarsa', 'expired')->name('expired');
-    Route::post('/ulang', 'retry')->name('retry');
-    Route::post('/simulasi', 'simulate')->name('simulate');
+// Wajib login sebagai customer untuk memesan, melihat tiket, dan melakukan pembayaran.
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::post('/tiket', [TicketController::class, 'store'])->middleware('throttle:orders')->name('tickets.store');
+    Route::get('/tiket/{order}', [TicketController::class, 'show'])->name('tickets.show');
+
+    Route::prefix('pembayaran/{order}')->name('payment.')->controller(PaymentController::class)->group(function () {
+        Route::get('/metode', 'methods')->name('methods');
+        Route::post('/metode', 'choose')->middleware('throttle:orders')->name('choose');
+        Route::get('/', 'show')->name('show');
+        Route::post('/cek', 'check')->name('check');
+        Route::get('/status', 'status')->middleware('throttle:payment-status')->name('status');
+        Route::post('/batal', 'cancel')->name('cancel');
+        Route::get('/kedaluwarsa', 'expired')->name('expired');
+        Route::post('/ulang', 'retry')->name('retry');
+        Route::post('/simulasi', 'simulate')->name('simulate');
+    });
 });
 
 // Webhook Midtrans tidak membawa token CSRF; keasliannya dicek lewat signature_key.

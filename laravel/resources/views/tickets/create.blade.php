@@ -87,10 +87,17 @@
                 <span class="text-sm">Total</span><span class="font-serif text-3xl" x-text="rp(qty * price)"></span>
             </div>
             <p class="mt-5 text-xs text-white/70">Bayar dengan QRIS, GoPay, OVO, DANA, ShopeePay, LinkAja, atau virtual account BCA, BNI, BRI, Mandiri, Permata, BSI.</p>
-            <button type="submit" class="btn-light mt-5 w-full" :disabled="qty === 0 || sending">
-                <span x-show="!sending">Lanjut ke Pembayaran</span><span x-cloak x-show="sending">Memproses…</span>
-            </button>
-            <p x-cloak x-show="qty === 0" class="mt-2 text-center text-xs text-white/70">Pilih minimal 1 tiket.</p>
+            @auth
+                <button type="submit" class="btn-light mt-5 w-full" :disabled="qty === 0 || sending">
+                    <span x-show="!sending">Lanjut ke Pembayaran</span><span x-cloak x-show="sending">Memproses…</span>
+                </button>
+                <p x-cloak x-show="qty === 0" class="mt-2 text-center text-xs text-white/70">Pilih minimal 1 tiket.</p>
+            @else
+                <button type="submit" class="btn-light mt-5 w-full">
+                    Masuk untuk Lanjut ke Pembayaran
+                </button>
+                <p class="mt-2 text-center text-xs text-white/70">Silakan masuk terlebih dahulu untuk membeli tiket.</p>
+            @endauth
         </aside>
     </form>
 </x-layouts.app>
