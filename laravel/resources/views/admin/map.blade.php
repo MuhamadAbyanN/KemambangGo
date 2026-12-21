@@ -14,10 +14,10 @@
         <section class="h-fit rounded-[28px] bg-white p-7 md:rounded-[36px]">
             <div class="flex items-center justify-between"><h2 class="h-card">Titik Lokasi</h2>
                 <button type="button" @click="add()" class="btn-dark py-2.5"><x-icon name="plus" class="size-4" /> Titik</button></div>
-            <ul class="mt-5 space-y-3">
+            <ul class="mt-5 space-y-3 pr-1" style="max-height: 432px; overflow-y: auto;">
                 @foreach ($points as $p)
                     <li class="row py-3" :class="form && form.id === {{ $p->id }} && 'ring-2 ring-leaf bg-white'">
-                        <span class="icon-badge size-9"><x-icon :name="['ticket' => 'ticket', 'camera' => 'camera', 'pin' => 'pin', 'info' => 'info', 'parking' => 'parking'][$p->icon] ?? 'pin'" class="size-4" /></span>
+                        <span class="icon-badge size-9"><x-icon :name="['ticket' => 'ticket', 'camera' => 'camera', 'pin' => 'pin', 'info' => 'info', 'parking' => 'parking', 'music' => 'music'][$p->icon] ?? 'pin'" class="size-4" /></span>
                         <span class="flex-1"><span class="block font-semibold">{{ $p->name }}</span><span class="text-xs text-muted">{{ \App\Models\MapPoint::CATEGORIES[$p->category] }}</span></span>
                         <button type="button" @click="edit(@js($p->only(['id', 'name', 'label', 'category', 'icon', 'note', 'x', 'y'])))" class="grid size-9 place-items-center rounded-full bg-white text-accent hover:bg-mint" aria-label="Ubah {{ $p->name }}"><x-icon name="edit" class="size-4" /></button>
                     </li>
@@ -52,13 +52,6 @@
 
         <section class="rounded-[28px] bg-white p-3 md:rounded-[36px]">
             <x-park-map :points="$points" class="aspect-[4/3] w-full" x-bind:class="mode !== 'pilih' && form ? 'cursor-crosshair' : ''" @click="place($event)">
-                <x-slot:controls>
-                    <div class="absolute top-4 left-4 z-20 flex gap-1 rounded-full bg-white p-1 shadow" data-map-control @click.stop @pointerdown.stop>
-                        <button type="button" @click="mode = 'pilih'; form = null" class="chip px-4 py-2" :class="mode === 'pilih' && 'chip-on'">Pilih</button>
-                        <button type="button" @click="add()" class="chip px-4 py-2" :class="mode === 'tambah' && 'chip-on'">Tambah pin</button>
-                        <button type="button" @click="form && (mode = 'geser')" class="chip px-4 py-2" :class="mode === 'geser' && 'chip-on'" title="Pilih titik dulu (ikon pensil)">Geser</button>
-                    </div>
-                </x-slot:controls>
                 @foreach ($points as $p)
                     <x-map-pin :point="$p" x-show="!form || form.id !== {{ $p->id }}" />
                 @endforeach
