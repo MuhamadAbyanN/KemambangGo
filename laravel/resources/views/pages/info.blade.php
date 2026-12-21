@@ -1,6 +1,14 @@
 <x-layouts.app title="Informasi Taman">
     <x-slot:hero><x-hero image="tulisan-mas-kemambang.jpg" title="Informasi Taman" subtitle="Jam buka, harga tiket, fasilitas, aturan kunjungan, dan pengumuman terbaru." /></x-slot:hero>
-    @php $S = \App\Models\Setting::class; @endphp
+    @php
+        $S = \App\Models\Setting::class;
+        $facilityPhotos = [
+            ['img' => 'musala.jpg', 'name' => 'Musala', 'keywords' => ['musala', 'mushola']],
+            ['img' => 'toilet.jpg', 'name' => 'Toilet Umum', 'keywords' => ['toilet']],
+            ['img' => 'plaza.jpg', 'name' => 'Plaza', 'keywords' => ['plaza']],
+            ['img' => 'pendopo-joglo.jpg', 'name' => 'Gazebo & Pendopo', 'keywords' => ['gazebo', 'pendopo']],
+        ];
+    @endphp
 
     <div class="grid gap-6 md:grid-cols-3">
         @foreach ([
@@ -17,22 +25,44 @@
         @endforeach
     </div>
 
-    <section class="card mt-6 md:mt-10" x-data="{ on: 0 }">
+    <section class="card mt-6 md:mt-10" x-data="{
+        selected: 'semua',
+        photos: @js($facilityPhotos),
+        matches(photo) {
+            if (this.selected === 'semua') return true;
+            const q = this.selected.toLowerCase();
+            return photo.name.toLowerCase().includes(q)
+                || q.includes(photo.name.toLowerCase())
+                || photo.keywords.some(k => q.includes(k));
+        },
+        get visiblePhotos() {
+            return this.photos.filter(p => this.matches(p));
+        }
+    }">
         <p class="eyebrow">Fasilitas</p>
         <h2 class="h-step">Fasilitas Taman</h2>
         <div class="mt-5 flex flex-wrap gap-2">
-            @foreach ($facilities as $i => $f)
-                <a href="{{ Route::has('map') ? route('map') : '#' }}" class="chip" @mouseenter="on = {{ $i }}" :class="on === {{ $i }} && 'chip-on'">{{ $f }}</a>
+            <button type="button" @click="selected = 'semua'" class="chip" :class="selected === 'semua' && 'chip-on'">
+                Semua
+            </button>
+            @foreach ($facilities as $f)
+                <button type="button" @click="selected = (selected === @js($f) ? 'semua' : @js($f))"
+                        class="chip" :class="selected === @js($f) && 'chip-on'">
+                    {{ $f }}
+                </button>
             @endforeach
         </div>
-        <div class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-            @foreach (['musala.jpg' => 'Musala', 'toilet.jpg' => 'Toilet Umum', 'plaza.jpg' => 'Plaza', 'pendopo-joglo.jpg' => 'Gazebo & Pendopo'] as $img => $name)
-                <figure class="group relative overflow-hidden rounded-2xl">
-                    <img src="{{ asset('images/'.$img) }}" alt="{{ $name }}" loading="lazy" class="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105">
-                    <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/70 to-transparent p-3 text-xs font-semibold text-white">{{ $name }}</figcaption>
+        <div class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4" x-show="visiblePhotos.length > 0">
+            @foreach ($facilityPhotos as $p)
+                <figure x-show="matches(@js($p))" class="group relative overflow-hidden rounded-2xl">
+                    <img src="{{ asset('images/'.$p['img']) }}" alt="{{ $p['name'] }}" loading="lazy" class="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105">
+                    <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/70 to-transparent p-3 text-xs font-semibold text-white">{{ $p['name'] }}</figcaption>
                 </figure>
             @endforeach
         </div>
+        <p x-cloak x-show="visiblePhotos.length === 0" class="mt-6 rounded-2xl bg-soft p-5 text-sm text-muted">
+            Foto untuk fasilitas <span class="font-semibold text-ink" x-text="selected"></span> belum tersedia.
+        </p>
     </section>
 
     <div class="mt-6 grid gap-6 md:mt-10 lg:grid-cols-[1.45fr_1fr]">
