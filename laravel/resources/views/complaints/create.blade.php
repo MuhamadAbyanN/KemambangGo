@@ -41,7 +41,17 @@
                 <input type="file" name="photo" accept="image/*" class="sr-only" @change="file = $event.target.files[0]?.name">
             </label>
             @error('photo')<p class="error">{{ $message }}</p>@enderror
-            <button class="btn-dark w-full" :disabled="sending"><span x-show="!sending">Kirim Keluhan</span><span x-cloak x-show="sending">Mengirim…</span></button>
+            @auth
+                <button class="btn-dark w-full" :disabled="sending">
+                    <span x-show="!sending">Kirim Keluhan</span>
+                    <span x-cloak x-show="sending">Mengirim…</span>
+                </button>
+            @else
+                <button type="submit" class="btn-dark w-full">
+                    Masuk untuk Mengirim Keluhan
+                </button>
+                <p class="text-center text-xs text-muted">Silakan masuk terlebih dahulu untuk mengirim keluhan.</p>
+            @endauth
         </form>
 
         <div class="space-y-6">
