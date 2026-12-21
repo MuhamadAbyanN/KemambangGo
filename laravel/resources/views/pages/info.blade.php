@@ -3,11 +3,34 @@
     @php
         $S = \App\Models\Setting::class;
         $facilityPhotos = [
-            ['img' => 'musala.jpg', 'name' => 'Musala', 'keywords' => ['musala', 'mushola']],
-            ['img' => 'toilet.jpg', 'name' => 'Toilet Umum', 'keywords' => ['toilet']],
-            ['img' => 'plaza.jpg', 'name' => 'Plaza', 'keywords' => ['plaza']],
-            ['img' => 'pendopo-joglo.jpg', 'name' => 'Gazebo & Pendopo', 'keywords' => ['gazebo', 'pendopo']],
+            ['img' => 'musala.jpg', 'name' => 'Musala', 'category' => 'Musala'],
+            ['img' => 'mushola2.jpg', 'name' => 'Pondok Musala', 'category' => 'Musala'],
+
+            ['img' => 'pendopo-joglo.jpg', 'name' => 'Gazebo & Pendopo', 'category' => 'Gazebo'],
+            ['img' => 'gazebo-lampu.jpg', 'name' => 'Gazebo Lampu', 'category' => 'Gazebo'],
+            ['img' => 'gazebokecil.jpg', 'name' => 'Gazebo Kecil', 'category' => 'Gazebo'],
+            ['img' => 'danau-gazebo.jpg', 'name' => 'Gazebo Danau', 'category' => 'Gazebo'],
+
+            ['img' => 'danau-senja.jpg', 'name' => 'Danau Senja', 'category' => 'Spot Foto Taman Apung'],
+            ['img' => 'danau-perahu.jpg', 'name' => 'Danau Perahu', 'category' => 'Spot Foto Taman Apung'],
+            ['img' => 'jembatan-pelangi.jpg', 'name' => 'Jembatan Pelangi', 'category' => 'Spot Foto Taman Apung'],
+            ['img' => 'tulisan-mas-kemambang.jpg', 'name' => 'Landmark Mas Kemambang', 'category' => 'Spot Foto Taman Apung'],
+            ['img' => 'jalan-lampu.jpg', 'name' => 'Jalan Lampu', 'category' => 'Spot Foto Taman Apung'],
+            ['img' => 'jalan-merah.jpg', 'name' => 'Jalan Merah', 'category' => 'Spot Foto Taman Apung'],
+            ['img' => 'plaza.jpg', 'name' => 'Plaza', 'category' => 'Spot Foto Taman Apung'],
+            ['img' => 'gerbang.jpg', 'name' => 'Gerbang Utama', 'category' => 'Spot Foto Taman Apung'],
+
+            ['img' => 'taman-bermain.jpg', 'name' => 'Taman Bermain', 'category' => 'Arena Bermain'],
+            ['img' => 'perahu-bebek.jpg', 'name' => 'Perahu Bebek', 'category' => 'Arena Bermain'],
+
+            ['img' => 'warung-bang-karman.jpg', 'name' => 'Warung Bang Karman', 'category' => 'Kuliner'],
+            ['img' => 'warung-mbah-pri.jpg', 'name' => 'Warung Mbah Pri', 'category' => 'Kuliner'],
+
+            ['img' => 'kantor.jpg', 'name' => 'Kantor & Pusat Informasi', 'category' => 'Pusat Informasi'],
+            ['img' => 'toilet.jpg', 'name' => 'Toilet Umum', 'category' => 'Toilet Umum'],
+            ['img' => 'livemusic.jpg', 'name' => 'Live Music', 'category' => 'Hiburan'],
         ];
+        $categories = array_values(array_unique(array_column($facilityPhotos, 'category')));
     @endphp
 
     <div class="grid gap-6 md:grid-cols-3">
@@ -27,42 +50,69 @@
 
     <section class="card mt-6 md:mt-10" x-data="{
         selected: 'semua',
+        offset: 0,
+        perView: 4,
+        baseImg: @js(asset('images')),
         photos: @js($facilityPhotos),
-        matches(photo) {
-            if (this.selected === 'semua') return true;
-            const q = this.selected.toLowerCase();
-            return photo.name.toLowerCase().includes(q)
-                || q.includes(photo.name.toLowerCase())
-                || photo.keywords.some(k => q.includes(k));
+        selectCategory(cat) {
+            this.selected = (cat !== 'semua' && this.selected === cat) ? 'semua' : cat;
+            this.offset = 0;
         },
-        get visiblePhotos() {
-            return this.photos.filter(p => this.matches(p));
+        get filtered() {
+            if (this.selected === 'semua') return this.photos;
+            return this.photos.filter(p => p.category === this.selected);
+        },
+        get maxOffset() {
+            return Math.max(0, this.filtered.length - this.perView);
+        },
+        get shown() {
+            return this.filtered.slice(this.offset, this.offset + this.perView);
+        },
+        prev() {
+            this.offset = Math.max(0, this.offset - 1);
+        },
+        next() {
+            this.offset = Math.min(this.maxOffset, this.offset + 1);
         }
     }">
-        <p class="eyebrow">Fasilitas</p>
-        <h2 class="h-step">Fasilitas Taman</h2>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="eyebrow">Fasilitas</p>
+                <h2 class="h-step">Fasilitas Taman</h2>
+            </div>
+
+            <div class="flex items-center gap-2" x-cloak x-show="filtered.length > perView">
+                <button type="button" @click="prev()" :disabled="offset === 0"
+                        class="grid size-10 place-items-center rounded-full bg-soft text-xl leading-none text-ink transition hover:bg-mint disabled:opacity-40"
+                        aria-label="Foto sebelumnya">&lsaquo;</button>
+                <button type="button" @click="next()" :disabled="offset >= maxOffset"
+                        class="grid size-10 place-items-center rounded-full bg-soft text-xl leading-none text-ink transition hover:bg-mint disabled:opacity-40"
+                        aria-label="Foto berikutnya">&rsaquo;</button>
+            </div>
+        </div>
+
         <div class="mt-5 flex flex-wrap gap-2">
-            <button type="button" @click="selected = 'semua'" class="chip" :class="selected === 'semua' && 'chip-on'">
+            <button type="button" @click="selectCategory('semua')" class="chip" :class="selected === 'semua' && 'chip-on'">
                 Semua
             </button>
-            @foreach ($facilities as $f)
-                <button type="button" @click="selected = (selected === @js($f) ? 'semua' : @js($f))"
-                        class="chip" :class="selected === @js($f) && 'chip-on'">
-                    {{ $f }}
+            @foreach ($categories as $cat)
+                <button type="button" @click="selectCategory(@js($cat))"
+                        class="chip" :class="selected === @js($cat) && 'chip-on'">
+                    {{ $cat }}
                 </button>
             @endforeach
         </div>
-        <div class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4" x-show="visiblePhotos.length > 0">
-            @foreach ($facilityPhotos as $p)
-                <figure x-show="matches(@js($p))" class="group relative overflow-hidden rounded-2xl">
-                    <img src="{{ asset('images/'.$p['img']) }}" alt="{{ $p['name'] }}" loading="lazy" class="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105">
-                    <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/70 to-transparent p-3 text-xs font-semibold text-white">{{ $p['name'] }}</figcaption>
+
+        <div class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <template x-for="p in shown" :key="p.img">
+                <figure class="group relative overflow-hidden rounded-2xl">
+                    <img :src="baseImg + '/' + p.img" :alt="p.name" loading="lazy"
+                         class="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105">
+                    <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/70 to-transparent p-3 text-xs font-semibold text-white"
+                                x-text="p.name"></figcaption>
                 </figure>
-            @endforeach
+            </template>
         </div>
-        <p x-cloak x-show="visiblePhotos.length === 0" class="mt-6 rounded-2xl bg-soft p-5 text-sm text-muted">
-            Foto untuk fasilitas <span class="font-semibold text-ink" x-text="selected"></span> belum tersedia.
-        </p>
     </section>
 
     <div class="mt-6 grid gap-6 md:mt-10 lg:grid-cols-[1.45fr_1fr]">
