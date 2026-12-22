@@ -5,12 +5,20 @@ namespace App\Http\Requests\Tiket;
 use App\Services\Tiket\PemesananTiket;
 use Illuminate\Foundation\Http\FormRequest;
 
-/** FITUR 1: data pemesanan tiket (dipakai website dan API). */
+/** FITUR 1: data pemesanan tiket. */
 class PesanTiketRequest extends FormRequest
 {
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'name' => $this->input('name') ?: ($this->user()?->name ?? 'Pengunjung'),
+            'contact' => $this->input('contact') ?: ($this->user()?->email ?? '-'),
+        ]);
     }
 
     public function rules(): array
