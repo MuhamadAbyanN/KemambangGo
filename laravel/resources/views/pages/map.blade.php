@@ -1,7 +1,6 @@
 <x-layouts.app title="Peta Denah">
     <x-slot:hero><x-hero image="danau-perahu.jpg" title="Peta Denah" subtitle="Temukan wahana, toilet, musala, kuliner, dan area parkir di Taman Mas Kemambang." /></x-slot:hero>
-    @php $icons = ['ticket' => 'ticket', 'camera' => 'camera', 'pin' => 'pin', 'info' => 'info', 'parking' => 'parking']; @endphp
-
+@php $icons = ['ticket' => 'ticket', 'camera' => 'camera', 'pin' => 'pin', 'info' => 'info', 'parking' => 'parking', 'music' => 'music', 'food' => 'food']; @endphp
     <div class="grid gap-6 lg:grid-cols-[380px_1fr]" x-data="{ q: '', cat: 'semua', active: null,
             show(name, cat) { return (this.cat === 'semua' || this.cat === cat) && name.toLowerCase().includes(this.q.toLowerCase()) } }">
         <section class="reveal rounded-[28px] bg-white p-6 md:rounded-[36px] md:p-8">
@@ -10,10 +9,10 @@
                 <x-icon name="search" class="absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-muted" />
                 <input x-model="q" type="search" placeholder="Cari lokasi…" class="input rounded-full pl-11" aria-label="Cari lokasi">
             </label>
-            <div class="mt-4 flex gap-2">
-                @foreach (['semua' => 'Semua', 'wahana' => 'Wahana', 'fasilitas' => 'Fasilitas'] as $k => $v)
-                    <button type="button" @click="cat = '{{ $k }}'" class="chip px-5 py-2.5" :class="cat === '{{ $k }}' && 'chip-on'">{{ $v }}</button>
-                @endforeach
+           <div class="mt-4 flex flex-wrap gap-2">
+            @foreach (['semua' => 'Semua', 'wahana' => 'Wahana', 'fasilitas' => 'Fasilitas', 'makanan' => 'Makanan'] as $k => $v)
+                 <button type="button" @click="cat = '{{ $k }}'" class="chip px-5 py-2.5" :class="cat === '{{ $k }}' && 'chip-on'">{{ $v }}</button>
+            @endforeach
             </div>
             <ul class="mt-5 space-y-3">
                 @foreach ($points as $p)

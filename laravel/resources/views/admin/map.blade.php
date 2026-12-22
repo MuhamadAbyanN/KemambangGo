@@ -17,7 +17,7 @@
             <ul class="mt-5 space-y-3 pr-1" style="max-height: 432px; overflow-y: auto;">
                 @foreach ($points as $p)
                     <li class="row py-3" :class="form && form.id === {{ $p->id }} && 'ring-2 ring-leaf bg-white'">
-                        <span class="icon-badge size-9"><x-icon :name="['ticket' => 'ticket', 'camera' => 'camera', 'pin' => 'pin', 'info' => 'info', 'parking' => 'parking', 'music' => 'music'][$p->icon] ?? 'pin'" class="size-4" /></span>
+                        <span class="icon-badge size-9"><x-icon :name="['ticket' => 'ticket', 'camera' => 'camera', 'pin' => 'pin', 'info' => 'info', 'parking' => 'parking', 'music' => 'music', 'food' => 'food'][$p->icon] ?? 'pin'" class="size-4" /></span>
                         <span class="flex-1"><span class="block font-semibold">{{ $p->name }}</span><span class="text-xs text-muted">{{ \App\Models\MapPoint::CATEGORIES[$p->category] }}</span></span>
                         <button type="button" @click="edit(@js($p->only(['id', 'name', 'label', 'category', 'icon', 'note', 'x', 'y'])))" class="grid size-9 place-items-center rounded-full bg-white text-accent hover:bg-mint" aria-label="Ubah {{ $p->name }}"><x-icon name="edit" class="size-4" /></button>
                     </li>

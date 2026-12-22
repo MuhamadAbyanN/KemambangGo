@@ -30,6 +30,7 @@ $paths = [
     'logout' => '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/>',
     'phone' => '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
     'music' => '<circle cx="12" cy="12" r="9"/><path d="M8 14h8a4 4 0 0 1-8 0Z"/><path d="M8.5 10a1 1 0 0 1 1.8 0M13.7 10a1 1 0 0 1 1.8 0"/>',
+    'food' => '<path d="M7 3v7a2 2 0 0 0 4 0V3M9 3v18M17 3v18M17 3c2 0 3 2 3 5v4h-3"/>',
 ];
 @endphp
 <svg {{ $attributes->merge(['class' => $class]) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $paths[$name] ?? '' !!}</svg>
